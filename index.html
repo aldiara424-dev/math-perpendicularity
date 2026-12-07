@@ -1,464 +1,213 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Түзу мен жазықтық перпендикулярлығы</title>
+<title>Перпендикулярлық есептер жинағы</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=PT+Serif:ital,wght@0,400;0,700;1,400;1,700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&family=PT+Sans+Narrow:wght@700&display=swap">
 <style>
-/* Layout: 3D model on the left, step controls and reasoning on the right, given/prove strip across the bottom. */
+/* Layout: A4 жұмыс парағы — тақырып + ортақ шарт/сызба, одан кейін үш деңгейлік жолақ (белгі | есеп | критерий мен сызба | шешу) */
 :root {
-  --bg: #f3f6f7;
-  --surface: #ffffff;
-  --stage: #e9eff1;
-  --fg: #15222b;
-  --muted: #5a6b76;
-  --line: #d2dce1;
-  --red: #d3263b;
-  --teal: #0b8f8c;
-  --yellow: #d99a00;
-  --violet: #7253d1;
-  --font-body: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  --font-math: "PT Serif", Georgia, "Times New Roman", serif;
+  --bg: #eef2f8;
+  --paper: #ffffff;
+  --ink: #16233a;
+  --muted: #55627a;
+  --line: #cfd8e6;
+  --accent: #2b5fb4;
+  --tint: #eef3fb;
+  --lvA: #1f7a5a;
+  --lvB: #2b5fb4;
+  --lvC: #7a4aa3;
+  --on-lv: #ffffff;
+  --font-body: "PT Sans", "Segoe UI", Arial, sans-serif;
+  --font-head: "PT Sans Narrow", "PT Sans", "Arial Narrow", Arial, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0f171c;
-    --surface: #16212a;
-    --stage: #111b22;
-    --fg: #e8eff2;
-    --muted: #94a6b1;
-    --line: #2a3944;
-    --red: #ff6173;
-    --teal: #3cc9c4;
-    --yellow: #ffd23f;
-    --violet: #b9a2ff;
+    --bg: #0d1424; --paper: #162036; --ink: #e6ecf7; --muted: #a3b0c8; --line: #2c3a57;
+    --accent: #7fa8ee; --tint: #1c2943; --lvA: #5cc4a0; --lvB: #7fa8ee; --lvC: #c19be0; --on-lv: #0d1424;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0f171c;
-  --surface: #16212a;
-  --stage: #111b22;
-  --fg: #e8eff2;
-  --muted: #94a6b1;
-  --line: #2a3944;
-  --red: #ff6173;
-  --teal: #3cc9c4;
-  --yellow: #ffd23f;
-  --violet: #b9a2ff;
+  --bg: #0d1424; --paper: #162036; --ink: #e6ecf7; --muted: #a3b0c8; --line: #2c3a57;
+  --accent: #7fa8ee; --tint: #1c2943; --lvA: #5cc4a0; --lvB: #7fa8ee; --lvC: #c19be0; --on-lv: #0d1424;
   color-scheme: dark;
 }
-
 * { box-sizing: border-box; }
 body {
-  background: var(--bg);
-  color: var(--fg);
-  font-family: var(--font-body);
-  font-size: 15px;
-  line-height: 1.55;
-  padding-block: 22px 32px;
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 15px; line-height: 1.45;
+  padding-block: 20px;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
-.wrap { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
-
-header { display: flex; flex-direction: column; gap: 6px; }
-.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-h1 { margin: 0; font-family: var(--font-math); font-weight: 700; font-size: clamp(20px, 3.4vw, 28px); line-height: 1.25; text-wrap: balance; max-width: 40em; }
-
-.layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; align-items: start; }
-.col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-
-.stage { position: relative; height: clamp(340px, 62vh, 580px); background: var(--stage); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
-canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; outline: none; }
-canvas.grabbing { cursor: grabbing; }
-canvas:focus-visible { outline: 3px solid var(--teal); outline-offset: -3px; }
-.hint { position: absolute; left: 12px; bottom: 10px; right: 120px; font-size: 12px; color: var(--muted); pointer-events: none; }
-.reset { position: absolute; right: 10px; bottom: 8px; font: 500 12px var(--font-body); color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; cursor: pointer; }
-
-.steps { display: flex; flex-wrap: wrap; gap: 8px; }
-.steps button { font: 600 14px var(--font-body); min-height: 44px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
-.steps button[aria-current="step"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
-button:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
-.steps button:hover:not([aria-current="step"]), .reset:hover { border-color: var(--muted); }
-
-.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
-.panel h2 { margin: 0 0 6px; font-family: var(--font-math); font-size: 18px; line-height: 1.3; }
-.panel p { margin: 0; font-size: 15px; line-height: 1.6; }
-
-.proof { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; counter-reset: p; }
-.proof li { counter-increment: p; display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; align-items: start; color: var(--muted); opacity: 0.6; font-size: 14px; }
-.proof li::before { content: counter(p); display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--line); font-weight: 600; font-size: 12px; }
-.proof li.on { color: var(--fg); opacity: 1; }
-.proof li.on::before { background: var(--fg); color: var(--bg); border-color: var(--fg); }
-.proof li.now { font-weight: 600; }
-.proof-title { margin: 0 0 8px; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-
-.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 13px; color: var(--muted); }
-.legend span { display: inline-flex; align-items: center; gap: 7px; }
-.legend i { width: 22px; height: 4px; border-radius: 2px; display: inline-block; }
-
-.goal { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 6px 18px; }
-.goal dl { margin: 0; }
-.goal .row { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 4px 16px; padding: 12px 0; align-items: baseline; }
-.goal .row + .row { border-top: 1px solid var(--line); }
-.goal dt { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-.goal dd { margin: 0; font-family: var(--font-math); font-size: 17px; line-height: 1.5; }
-
-@media (max-width: 820px) {
-  .layout { grid-template-columns: minmax(0, 1fr); }
-  .stage { height: clamp(320px, 58vh, 480px); }
-  .goal .row { grid-template-columns: minmax(0, 1fr); }
+.sheet {
+  max-width: 800px; margin: 0 auto; background: var(--paper);
+  border: 1px solid var(--line); padding: 22px 24px 18px;
+  display: grid; gap: 14px;
 }
-@media (max-width: 420px) {
-  .steps button { flex: 1 1 calc(50% - 8px); padding-inline: 8px; }
-  .hint { right: 12px; bottom: 44px; }
+h1, h2, .badge, .tag { font-family: var(--font-head); }
+h1 { font-size: 27px; line-height: 1.1; margin: 0; text-wrap: balance; letter-spacing: .01em; }
+.eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 0 0 4px; }
+.who { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 13px; color: var(--muted); margin-top: 10px; }
+.who span { display: inline-flex; gap: 6px; align-items: flex-end; }
+.who i { display: inline-block; width: 120px; border-bottom: 1px solid var(--muted); height: 1em; }
+
+.head { display: grid; grid-template-columns: minmax(0, 1fr) 190px; gap: 18px; align-items: center; border-bottom: 2px solid var(--ink); padding-bottom: 12px; }
+.given { background: var(--tint); padding: 9px 12px; margin-top: 10px; font-size: 14px; }
+.given b { font-family: var(--font-head); font-size: 15px; letter-spacing: .02em; }
+.fig { width: 100%; height: auto; display: block; }
+.fig .e { stroke: var(--ink); stroke-width: 1.6; fill: none; }
+.fig .h { stroke: var(--muted); stroke-width: 1.2; fill: none; stroke-dasharray: 4 3; }
+.fig .m { stroke: var(--accent); stroke-width: 1.2; fill: none; }
+.fig text { fill: var(--ink); font-family: var(--font-head); font-size: 14px; }
+.fig .n { fill: var(--muted); font-size: 11px; }
+
+.task { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 4px 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.task:first-of-type { border-top: 0; padding-top: 0; }
+.badge { width: 44px; height: 44px; display: grid; place-items: center; font-size: 26px; background: var(--lv); color: var(--on-lv); line-height: 1; }
+.A { --lv: var(--lvA); } .B { --lv: var(--lvB); } .C { --lv: var(--lvC); }
+.body { min-width: 0; display: grid; gap: 7px; }
+h2 { margin: 0; font-size: 17px; color: var(--lv); display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; }
+h2 small { font-family: var(--font-body); font-weight: 400; font-size: 12px; color: var(--muted); }
+.q { margin: 0; font-size: 15px; }
+.q em { font-style: normal; font-weight: 700; }
+.meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; font-size: 12.5px; }
+.box { border: 1px solid var(--line); padding: 7px 10px; min-width: 0; }
+.box h3 { margin: 0 0 3px; font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--lv); font-family: var(--font-body); }
+.box p, .box ul { margin: 0; }
+.box ul { padding-left: 17px; }
+.ans { display: flex; align-items: flex-end; gap: 8px; font-size: 13px; color: var(--muted); }
+.ans i { flex: 1; border-bottom: 1px solid var(--muted); height: 1em; max-width: 260px; }
+.cstep { margin: 0; padding-left: 20px; font-size: 14px; display: grid; gap: 3px; }
+.cstep li::marker { color: var(--lv); font-weight: 700; }
+details { border: 1px dashed var(--lv); }
+summary { cursor: pointer; padding: 5px 10px; font-size: 13px; font-weight: 700; color: var(--lv); list-style: none; display: flex; justify-content: space-between; gap: 8px; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "▾"; }
+details[open] summary::after { content: "▴"; }
+summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.sol { padding: 4px 12px 9px; font-size: 13.5px; border-top: 1px dashed var(--line); }
+.sol p { margin: 3px 0; }
+.sol .r { font-weight: 700; color: var(--lv); }
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; font-size: 11.5px; color: var(--muted); border-top: 2px solid var(--ink); padding-top: 8px; }
+
+@media (max-width: 620px) {
+  .sheet { padding: 16px 14px; }
+  .head { grid-template-columns: 1fr; }
+  .fig { max-width: 220px; }
+  .meta { grid-template-columns: 1fr; }
+  .task { grid-template-columns: 34px minmax(0, 1fr); gap: 4px 10px; }
+  .badge { width: 34px; height: 34px; font-size: 21px; }
+}
+@page { size: A4; margin: 9mm; }
+@media print {
+  :root, :root[data-theme="dark"] {
+    --bg: #fff; --paper: #fff; --ink: #111a2c; --muted: #4a566c; --line: #b9c3d3; --accent: #2b5fb4;
+    --tint: #eef3fb; --lvA: #1f7a5a; --lvB: #2b5fb4; --lvC: #7a4aa3; --on-lv: #fff; color-scheme: light;
+  }
+  body { padding: 0; font-size: 11.5px; line-height: 1.35; background: #fff; }
+  .sheet { border: 0; padding: 0; gap: 9px; max-width: none; }
+  h1 { font-size: 22px; }
+  .head { grid-template-columns: minmax(0, 1fr) 150px; padding-bottom: 8px; }
+  .badge { width: 36px; height: 36px; font-size: 22px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .task { grid-template-columns: 36px minmax(0, 1fr); padding-top: 8px; }
+  .q { font-size: 12.5px; }
+  .meta { font-size: 10.5px; gap: 6px; }
+  .box { padding: 5px 8px; }
+  .given { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  summary::after { content: ""; }
+  .task, details { break-inside: avoid; }
 }
 </style>
 
-<div class="wrap">
-  <header>
-    <div class="eyebrow">Стереометрия · түзу мен жазықтықтың перпендикулярлығы</div>
-    <h1>SA түзуінің (ABC) жазықтығына перпендикуляр екенін қалай дәлелдеуге болады?</h1>
+<main class="sheet">
+  <header class="head">
+    <div>
+      <p class="eyebrow">Геометрия · 10-сынып · Деңгейлік есептер</p>
+      <h1>Түзу мен жазықтықтың перпендикулярлығы</h1>
+      <div class="given"><b>Барлық есепте:</b> ABCD — квадрат, SA ⊥ (ABC).</div>
+      <div class="who"><span>Аты-жөні <i></i></span><span>Күні <i style="width:80px"></i></span></div>
+    </div>
+    <svg class="fig" viewBox="0 0 200 160" role="img" aria-label="SABCD пирамидасының сызбасы: SA жазықтыққа перпендикуляр">
+      <path class="h" d="M52 128 L82 98 M82 98 L152 98 M82 98 L52 20"/>
+      <path class="e" d="M52 20 L52 128 L132 128 L152 98 L52 20 L132 128 M52 20 L152 98"/>
+      <path class="h" d="M52 128 L152 98" style="stroke-dasharray:2 4"/>
+      <path class="m" d="M52 116 L64 116 L64 128"/>
+      <text x="38" y="18">S</text><text x="38" y="140">A</text><text x="130" y="145">B</text>
+      <text x="157" y="100">C</text><text x="68" y="94">D</text>
+      <text class="n" x="104" y="64">SC</text>
+    </svg>
   </header>
 
-  <div class="layout">
-    <div class="col">
-      <div class="stage">
-        <canvas id="cv" tabindex="0" role="img" aria-label="ABCD квадраты және оған перпендикуляр SA кесіндісінің 3D моделі. Тышқанмен немесе саусақпен айналдырыңыз, дөңгелекпен немесе екі саусақпен жақындатыңыз."></canvas>
-        <div class="hint">Айналдыру: сүйреңіз. Жақындату: дөңгелек немесе екі саусақ.</div>
-        <button class="reset" id="reset" type="button">Көріністі қайтару</button>
+  <section class="task A">
+    <div class="badge" aria-hidden="true">А</div>
+    <div class="body">
+      <h2>А деңгейі <small>білу және қолдану · 3 ұпай</small></h2>
+      <p class="q">Квадраттың қабырғасы <em>4√2 см</em>, <em>SA = 6 см</em>. SC кесіндісінің ұзындығын тап.</p>
+      <div class="meta">
+        <div class="box"><h3>Бағалау критерийі</h3><ul>
+          <li>Диагональ AC табылды — 1</li>
+          <li>SA ⊥ AC екені негізделді — 1</li>
+          <li>Пифагор теоремасымен SC есептелді — 1</li></ul></div>
+        <div class="box"><h3>Сызба сипаттамасы</h3><p>Негізінде квадрат ABCD, A төбесінен жазықтыққа тік SA түсірілген. AC диагоналін жүргіз: SAC — тікбұрышты үшбұрыш, тік бұрышы A төбесінде, SC — гипотенуза.</p></div>
       </div>
-      <div class="legend" aria-label="Түстер">
-        <span><i style="background: var(--red)"></i>SA</span>
-        <span><i style="background: var(--teal)"></i>ABCD квадраты</span>
-        <span><i style="background: var(--yellow)"></i>қиылысатын түзулер AB, AD</span>
-        <span><i style="background: var(--violet)"></i>AC диагоналі</span>
-      </div>
+      <div class="ans">Жауабы: <i></i> см</div>
+      <details><summary>Шешуін көру</summary><div class="sol">
+        <p>1) Квадраттың диагоналі: AC = a√2 = 4√2 · √2 = 8 см.</p>
+        <p>2) SA ⊥ (ABC), AC жазықтықта жатыр, сондықтан SA ⊥ AC, яғни ΔSAC тікбұрышты.</p>
+        <p>3) SC² = SA² + AC² = 36 + 64 = 100, SC = 10 см.</p>
+        <p class="r">Жауабы: 10 см.</p></div></details>
     </div>
-
-    <div class="col">
-      <div class="steps" id="steps" role="group" aria-label="Дәлелдеу қадамдары">
-        <button type="button" data-s="0">Бастау</button>
-        <button type="button" data-s="1">1-қадам</button>
-        <button type="button" data-s="2">2-қадам</button>
-        <button type="button" data-s="3">3-қадам</button>
-        <button type="button" data-s="4">Қорытынды</button>
-      </div>
-      <div class="panel" aria-live="polite">
-        <h2 id="stepTitle"></h2>
-        <p id="stepText"></p>
-      </div>
-      <div class="panel">
-        <p class="proof-title">Дәлелдеу жолы</p>
-        <ol class="proof" id="proof">
-          <li>AB мен AD түзулері A нүктесінде қиылысады және (ABC) жазықтығында жатыр</li>
-          <li>SA ⊥ AB</li>
-          <li>SA ⊥ AD</li>
-          <li>Демек, SA ⊥ (ABC), сондықтан SA ⊥ AC</li>
-        </ol>
-      </div>
-    </div>
-  </div>
-
-  <section class="goal" aria-label="Есептің шарты">
-    <dl>
-      <div class="row"><dt>Берілгені</dt><dd>ABCD квадраты горизонталь жазықтықта жатыр; S ∉ (ABC); SA ⊥ AB, SA ⊥ AD.</dd></div>
-      <div class="row"><dt>Дәлелдеу керек</dt><dd>SA ⊥ (ABC).</dd></div>
-    </dl>
   </section>
-</div>
 
-<script>
-(function () {
-  var cv = document.getElementById('cv');
-  var ctx = cv.getContext('2d');
-  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  <section class="task B">
+    <div class="badge" aria-hidden="true">B</div>
+    <div class="body">
+      <h2>B деңгейі <small>түсіну және талдау · 4 ұпай</small></h2>
+      <p class="q">Квадраттың қабырғасы <em>6 см</em>, <em>SA = 8 см</em>. SB кесіндісінің ұзындығын тап.</p>
+      <div class="meta">
+        <div class="box"><h3>Бағалау критерийі</h3><ul>
+          <li>Сызба дұрыс салынды, өлшемдер қойылды — 1</li>
+          <li>SA ⊥ AB негізделді (AB ⊂ (ABC)) — 1</li>
+          <li>Пифагор теоремасы жазылды — 1</li>
+          <li>Есептеу мен жауап дұрыс — 1</li></ul></div>
+        <div class="box"><h3>Сызба сипаттамасы</h3><p>Квадрат ABCD мен тік SA. Тек SAB жазықтығын бөлек көрсет: A төбесінде тік бұрыш, катеттері SA = 8 және AB = 6, SB — гипотенуза.</p></div>
+      </div>
+      <div class="ans">Жауабы: <i></i> см</div>
+      <details><summary>Шешуін көру</summary><div class="sol">
+        <p>1) SA перпендикуляр (ABC) жазықтығына, ал AB осы жазықтықта жатыр, сондықтан SA ⊥ AB.</p>
+        <p>2) ΔSAB тікбұрышты: SB² = SA² + AB² = 64 + 36 = 100.</p>
+        <p class="r">SB = 10 см.</p></div></details>
+    </div>
+  </section>
 
-  /* Geometry: y is up. A is the origin, AB along x, AD along z, SA along y. */
-  var a = 3, h = 3.6;
-  var OFF = [-a / 2, -h / 2, -a / 2];
-  var P = { A: [0, 0, 0], B: [a, 0, 0], C: [a, 0, a], D: [0, 0, a], S: [0, h, 0] };
-  var UP = [0, 1, 0], EX = [1, 0, 0], EZ = [0, 0, 1];
-  var EAC = [Math.SQRT1_2, 0, Math.SQRT1_2];
+  <section class="task C">
+    <div class="badge" aria-hidden="true">C</div>
+    <div class="body">
+      <h2>C деңгейі <small>шығармашылық және дәлелдеу · 5 ұпай</small></h2>
+      <p class="q">Өз есебіңді құрастыр және шешуін дәлелде. Нұсқау:</p>
+      <ol class="cstep">
+        <li><b>Мәндерді таңда.</b> Қабырға a мен SA үшін Пифагор үштігін пайдалан (3–4–5, 5–12–13, 6–8–10), сонда жауап бүтін шығады.</li>
+        <li><b>Сұрақ қой.</b> SB, SC немесе SD ұзындығын сұра, не «BC ⊥ SB» екенін дәлелдеуді тапсыр.</li>
+        <li><b>Шешуін дәлелде.</b> Перпендикулярлықты негізде (SA ⊥ жазықтықтағы әр түзу), тікбұрышты үшбұрышты ата, есепте, нәтижені сызбамен тексер.</li>
+      </ol>
+      <div class="meta">
+        <div class="box"><h3>Бағалау критерийі</h3><ul>
+          <li>Есеп шартта берілген белгілерді сақтайды — 1</li>
+          <li>Сызба толық, тік бұрыштар белгіленген — 1</li>
+          <li>Перпендикулярлық себебімен негізделген — 2</li>
+          <li>Есептеу дұрыс, жауап тексерілген — 1</li></ul></div>
+        <div class="box"><h3>Сызба сипаттамасы</h3><p>Оқушы өзі салады: SA тік кесінді, негізінде квадрат ABCD, берілген ұзындықтар жазылған, тік бұрыштар белгіленген, қосымша кесінділер (AC, SB, SD) нұсқаумен сәйкес.</p></div>
+      </div>
+      <details><summary>Шешуін көру (үлгі)</summary><div class="sol">
+        <p><b>Есеп:</b> a = 5 см, SA = 12 см. SB табыңдар және BC ⊥ SB екенін дәлелдеңдер.</p>
+        <p>1) SA ⊥ (ABC), AB ⊂ (ABC) ⇒ SA ⊥ AB. SB² = 144 + 25 = 169, SB = 13 см.</p>
+        <p>2) BC ⊥ AB (квадрат) және BC ⊥ SA (SA ⊥ (ABC)). AB мен SA — (SAB) жазықтығындағы қиылысатын түзулер, сондықтан BC ⊥ (SAB).</p>
+        <p>3) SB ⊂ (SAB), демек BC ⊥ SB.</p>
+        <p class="r">Жауабы: SB = 13 см, BC ⊥ SB.</p></div></details>
+    </div>
+  </section>
 
-  var YAW0 = 0.62, PITCH0 = 0.36, ZOOM0 = 1;
-  var yaw = YAW0, pitch = PITCH0, zoom = ZOOM0;
-  var W = 0, H = 0, DPR = 1, K = 40, CX = 0, CY = 0, D = 14;
-
-  var C = {};
-  function readColors() {
-    var cs = getComputedStyle(document.documentElement);
-    function g(n) { return cs.getPropertyValue(n).trim(); }
-    C = { stage: g('--stage'), fg: g('--fg'), muted: g('--muted'), red: g('--red'), teal: g('--teal'), yellow: g('--yellow'), violet: g('--violet') };
-  }
-
-  function resize() {
-    var r = cv.getBoundingClientRect();
-    DPR = Math.min(window.devicePixelRatio || 1, 2.5);
-    W = Math.max(1, r.width); H = Math.max(1, r.height);
-    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    K = Math.min(W, H) / 7.4;
-    CX = W / 2; CY = H / 2;
-  }
-
-  function proj(p) {
-    var x = p[0] + OFF[0], y = p[1] + OFF[1], z = p[2] + OFF[2];
-    var cyw = Math.cos(yaw), syw = Math.sin(yaw);
-    var x1 = x * cyw + z * syw, z1 = -x * syw + z * cyw;
-    var cp = Math.cos(pitch), sp = Math.sin(pitch);
-    var y1 = y * cp - z1 * sp, z2 = y * sp + z1 * cp;
-    var s = K * zoom * D / (D - z2);
-    return { x: CX + x1 * s, y: CY - y1 * s };
-  }
-
-  var add = function (p, q) { return [p[0] + q[0], p[1] + q[1], p[2] + q[2]]; };
-  var mul = function (p, s) { return [p[0] * s, p[1] * s, p[2] * s]; };
-
-  /* Step state */
-  var step = 0;
-  var vals = { ab: 0, ad: 0, m1: 0, m2: 0, ac: 0, ring: 0 };
-  var target = { ab: 0, ad: 0, m1: 0, m2: 0, ac: 0, ring: 0 };
-
-  var STEPS = [
-    { t: 'Зерттеу сұрағы', x: 'ABCD квадраты горизонталь жазықтықта жатыр, S нүктесі жазықтықтан тыс. SA түзуі AB және AD түзулеріне перпендикуляр. Осыдан SA түзуінің (ABC) жазықтығына да перпендикуляр екенін қалай шығарамыз? Қадамдарды ретімен басып көріңіз.' },
-    { t: '1-қадам. AB және AD қиылысады', x: 'AB және AD түзулері A нүктесінде қиылысады. Екеуі де (ABC) жазықтығында жатыр және бір түзудің бойында емес. Жазықтықтағы осы екі түзуге SA-ның қатынасын тексереміз.' },
-    { t: '2-қадам. SA ⊥ AB', x: 'Шарт бойынша SA ⊥ AB. A төбесіндегі тік бұрыш белгісі ∠SAB = 90° екенін көрсетеді.' },
-    { t: '3-қадам. SA ⊥ AD', x: 'Шарт бойынша SA ⊥ AD, яғни ∠SAD = 90°. Енді SA жазықтықтағы өзара қиылысатын екі түзуге, AB мен AD-ға, перпендикуляр.' },
-    { t: 'Қорытынды', x: 'Түзу жазықтықта жатқан өзара қиылысатын екі түзуге перпендикуляр болса, ол жазықтыққа да перпендикуляр болады. Демек, SA ⊥ (ABC). Сондықтан SA жазықтықтағы кез келген түзуге, мысалы, AC диагоналіне де перпендикуляр: SA ⊥ AC.' }
-  ];
-
-  var btns = Array.prototype.slice.call(document.querySelectorAll('#steps button'));
-  var proofItems = Array.prototype.slice.call(document.querySelectorAll('#proof li'));
-  var elTitle = document.getElementById('stepTitle');
-  var elText = document.getElementById('stepText');
-
-  function setStep(n) {
-    step = n;
-    target.ab = target.ad = n >= 1 ? 1 : 0;
-    target.m1 = n >= 2 ? 1 : 0;
-    target.m2 = n >= 3 ? 1 : 0;
-    target.ac = n >= 4 ? 1 : 0;
-    target.ring = n === 1 ? 1 : 0;
-    btns.forEach(function (b, i) {
-      if (i === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
-    });
-    elTitle.textContent = STEPS[n].t;
-    elText.textContent = STEPS[n].x;
-    proofItems.forEach(function (li, i) {
-      var idx = i + 1;
-      li.classList.toggle('on', n >= idx);
-      li.classList.toggle('now', n === idx);
-    });
-  }
-  btns.forEach(function (b) {
-    b.addEventListener('click', function () { setStep(parseInt(b.getAttribute('data-s'), 10)); });
-  });
-
-  /* Drawing helpers */
-  function line(p, q, color, width, alpha, dash) {
-    if (alpha <= 0.01) return;
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = 'round';
-    ctx.setLineDash(dash || []);
-    ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
-    ctx.restore();
-  }
-  function halo(text, x, y) {
-    ctx.lineJoin = 'round';
-    ctx.lineWidth = 5; ctx.strokeStyle = C.stage; ctx.strokeText(text, x, y);
-    ctx.fillStyle = C.fg; ctx.fillText(text, x, y);
-  }
-  function mark(u, v, m, col, alpha) {
-    if (alpha <= 0.01) return;
-    var p1 = add(P.A, mul(u, m)), p2 = add(p1, mul(v, m)), p3 = add(P.A, mul(v, m));
-    var q = [P.A, p1, p2, p3].map(proj);
-    ctx.save();
-    ctx.beginPath();
-    q.forEach(function (pt, i) { if (i) ctx.lineTo(pt.x, pt.y); else ctx.moveTo(pt.x, pt.y); });
-    ctx.closePath();
-    ctx.globalAlpha = alpha * 0.5; ctx.fillStyle = col; ctx.fill();
-    ctx.globalAlpha = alpha; ctx.strokeStyle = C.fg; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.stroke();
-    ctx.restore();
-  }
-  function lineLabel(p, q, text, alpha) {
-    if (alpha <= 0.05) return;
-    var mx = (p.x + q.x) / 2, my = (p.y + q.y) / 2;
-    var dx = q.x - p.x, dy = q.y - p.y, len = Math.hypot(dx, dy) || 1;
-    var nx = -dy / len, ny = dx / len;
-    var rx = mx - CX, ry = my - CY;
-    if (Math.hypot(rx, ry) < 10) { if (ny > 0) { nx = -nx; ny = -ny; } }
-    else if (nx * rx + ny * ry < 0) { nx = -nx; ny = -ny; }
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    ctx.font = 'italic 700 17px ' + getComputedStyle(document.body).getPropertyValue('--font-math');
-    ctx.textBaseline = 'middle';
-    ctx.textAlign = nx > 0.35 ? 'left' : (nx < -0.35 ? 'right' : 'center');
-    halo(text, mx + nx * 12, my + ny * 12);
-    ctx.restore();
-  }
-
-  function draw(t) {
-    ctx.clearRect(0, 0, W, H);
-    var pr = {};
-    Object.keys(P).forEach(function (k) { pr[k] = proj(P[k]); });
-    var mathFont = getComputedStyle(document.body).getPropertyValue('--font-math');
-
-    /* Plane (ABC) */
-    ctx.save();
-    ctx.beginPath();
-    ['A', 'B', 'C', 'D'].forEach(function (k, i) { if (i) ctx.lineTo(pr[k].x, pr[k].y); else ctx.moveTo(pr[k].x, pr[k].y); });
-    ctx.closePath();
-    ctx.globalAlpha = 0.14 + 0.12 * vals.ab; ctx.fillStyle = C.teal; ctx.fill();
-    ctx.restore();
-
-    /* Pyramid edges, thin and dashed */
-    ['B', 'C', 'D'].forEach(function (k) { line(pr.S, pr[k], C.muted, 1.4, 0.7, [5, 5]); });
-
-    /* Square */
-    line(pr.A, pr.B, C.teal, 2.6, 1); line(pr.B, pr.C, C.teal, 2.6, 1);
-    line(pr.C, pr.D, C.teal, 2.6, 1); line(pr.D, pr.A, C.teal, 2.6, 1);
-
-    /* Intersecting lines */
-    line(pr.A, pr.B, C.yellow, 5, vals.ab);
-    line(pr.A, pr.D, C.yellow, 5, vals.ad);
-
-    /* AC */
-    line(pr.A, pr.C, C.violet, 3.4, vals.ac);
-
-    /* SA */
-    line(pr.S, pr.A, C.red, 5, 1);
-
-    /* Right angle marks */
-    mark(UP, EX, 0.62, C.yellow, vals.m1);
-    mark(UP, EZ, 0.62, C.yellow, vals.m2);
-    mark(UP, EAC, 0.62, C.violet, vals.ac);
-
-    /* Pulse ring at A */
-    if (vals.ring > 0.02) {
-      var pulse = reduce ? 0.5 : 0.5 + 0.5 * Math.sin(t / 330);
-      ctx.save();
-      ctx.globalAlpha = vals.ring;
-      ctx.strokeStyle = C.yellow; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(pr.A.x, pr.A.y, 12 + 7 * pulse, 0, Math.PI * 2); ctx.stroke();
-      ctx.restore();
-    }
-
-    /* Points */
-    ['A', 'B', 'C', 'D', 'S'].forEach(function (k) {
-      var p = pr[k];
-      ctx.beginPath(); ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
-      ctx.fillStyle = k === 'S' ? C.red : C.fg; ctx.fill();
-      ctx.lineWidth = 2; ctx.strokeStyle = C.stage; ctx.stroke();
-    });
-
-    /* Point labels pushed away from the model centre */
-    ctx.font = 'italic 700 22px ' + mathFont;
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ['A', 'B', 'C', 'D', 'S'].forEach(function (k) {
-      var p = pr[k];
-      var vx = p.x - CX, vy = p.y - CY;
-      var l = Math.hypot(vx, vy);
-      if (l < 1) { vx = 0; vy = -1; l = 1; }
-      halo(k, p.x + vx / l * 20, p.y + vy / l * 20);
-    });
-
-    /* Line labels */
-    lineLabel(pr.A, pr.B, 'AB', vals.ab);
-    lineLabel(pr.A, pr.D, 'AD', vals.ad);
-    lineLabel(pr.A, pr.C, 'AC', vals.ac);
-    lineLabel(pr.S, pr.A, vals.ac > 0.5 ? 'SA ⊥ (ABC)' : 'SA', 1);
-
-    /* Plane name */
-    var c = proj([a / 2, 0, a / 2]);
-    ctx.font = 'italic 700 16px ' + mathFont;
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.globalAlpha = 0.85;
-    halo('(ABC)', c.x, c.y + (vals.ac > 0.5 ? 22 : 0));
-    ctx.globalAlpha = 1;
-  }
-
-  var last = 0;
-  function frame(t) {
-    var dt = Math.min(48, t - last || 16); last = t;
-    var k = reduce ? 1 : 1 - Math.pow(0.001, dt / 450);
-    Object.keys(vals).forEach(function (n) {
-      var d = target[n] - vals[n];
-      vals[n] = Math.abs(d) < 0.004 ? target[n] : vals[n] + d * k;
-    });
-    draw(t);
-    requestAnimationFrame(frame);
-  }
-
-  /* Interaction: drag to rotate, wheel or pinch to zoom */
-  var ptrs = new Map(), lastPinch = 0;
-  function pinchDist() {
-    var v = Array.from(ptrs.values());
-    return Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y) || 1;
-  }
-  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-
-  cv.addEventListener('pointerdown', function (e) {
-    try { cv.setPointerCapture(e.pointerId); } catch (err) {}
-    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (ptrs.size === 2) lastPinch = pinchDist();
-    cv.classList.add('grabbing');
-  });
-  cv.addEventListener('pointermove', function (e) {
-    var p = ptrs.get(e.pointerId);
-    if (!p) return;
-    var dx = e.clientX - p.x, dy = e.clientY - p.y;
-    p.x = e.clientX; p.y = e.clientY;
-    if (ptrs.size === 1) {
-      yaw += dx * 0.008;
-      pitch = clamp(pitch + dy * 0.008, -1.45, 1.45);
-    } else if (ptrs.size === 2) {
-      var d = pinchDist();
-      zoom = clamp(zoom * d / (lastPinch || d), 0.5, 3.2);
-      lastPinch = d;
-    }
-  });
-  function endPtr(e) {
-    ptrs.delete(e.pointerId);
-    if (ptrs.size < 2) lastPinch = 0;
-    if (ptrs.size === 0) cv.classList.remove('grabbing');
-  }
-  cv.addEventListener('pointerup', endPtr);
-  cv.addEventListener('pointercancel', endPtr);
-  cv.addEventListener('wheel', function (e) {
-    e.preventDefault();
-    zoom = clamp(zoom * Math.exp(-e.deltaY * 0.0014), 0.5, 3.2);
-  }, { passive: false });
-  cv.addEventListener('keydown', function (e) {
-    var used = true;
-    if (e.key === 'ArrowLeft') yaw -= 0.1;
-    else if (e.key === 'ArrowRight') yaw += 0.1;
-    else if (e.key === 'ArrowUp') pitch = clamp(pitch - 0.08, -1.45, 1.45);
-    else if (e.key === 'ArrowDown') pitch = clamp(pitch + 0.08, -1.45, 1.45);
-    else if (e.key === '+' || e.key === '=') zoom = clamp(zoom * 1.1, 0.5, 3.2);
-    else if (e.key === '-') zoom = clamp(zoom / 1.1, 0.5, 3.2);
-    else used = false;
-    if (used) e.preventDefault();
-  });
-  function resetView() { yaw = YAW0; pitch = PITCH0; zoom = ZOOM0; }
-  cv.addEventListener('dblclick', resetView);
-  document.getElementById('reset').addEventListener('click', resetView);
-
-  /* Theme changes */
-  if (window.matchMedia) {
-    var mq = matchMedia('(prefers-color-scheme: dark)');
-    if (mq.addEventListener) mq.addEventListener('change', readColors);
-  }
-  new MutationObserver(readColors).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class', 'style'] });
-  if (window.ResizeObserver) new ResizeObserver(resize).observe(cv); else window.addEventListener('resize', resize);
-
-  readColors();
-  resize();
-  setStep(0);
-  requestAnimationFrame(frame);
-})();
-</script>
+  <footer class="foot"><span>Ұпай: А — 3, B — 4, C — 5. Барлығы 12.</span><span>Ұсынылатын уақыт: 20 минут</span></footer>
+</main>
 
 </body></html>
